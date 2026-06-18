@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Train Model{% endblock %}
+
+{% block breadcrumb %}
+  <i class="bi bi-cpu-fill me-2 text-primary"></i> Train Model
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Face Recognition Training</h1>
+    <p class="page-sub">Train the LBPH model on all registered student faces</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="glass-card">
+      <div class="glass-card-header">
+        <h2 class="glass-card-title"><i class="bi bi-cpu-fill me-2 text-primary"></i>Model Training</h2>
+        <span class="badge-status {% if trained %}badge-success{% else %}badge-warning{% endif %}">
+          {% if trained %}✅ Trained{% else %}⚠ Not Trained{% endif %}
+        </span>
+      </div>
+
+      <!-- Dataset summary -->
+      <div class="row g-3 mb-4">
+        <div class="col-6">
+          <div class="info-box">
+            <span class="info-box-label">Students with Dataset</span>
+            <span class="info-box-value">{{ registered|length }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="info-box">
+            <span class="info-box-label">Model Status</span>
+            <span class="info-box-value {% if trained %}text-success{% else %}text-warning{% endif %}">
+              {{ "Ready" if trained else "Needs Training" }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registered student chips -->
+      {% if registered %}
+      <div class="mb-4">
+        <p class="ams-label mb-2">Students in dataset:</p>
+        <div class="d-flex flex-wrap gap-2">
+          {% for sid in registered %}
+          <span class="student-chip"><i class="bi bi-person-check-fill me-1"></i>{{ sid }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <div class="alert ams-alert alert-warning mb-4">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        No student datasets found. <a href="{{ url_for('register') }}">Register students first →</a>
+      </div>
+      {% endif %}
+
+      <!-- Training log -->
+      <div id="trainLog" class="train-log mb-4" style="display:none;">
+        <div id="trainLogContent"></div>
+      </div>
+
+      <!-- Progress -->
+      <div id="trainProgressWrap" style="display:none;" class="mb-4">
+        <div class="progress ams-progress">
+          <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary"
+               id="trainProgressBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <button class="btn-ams-primary" id="trainBtn" onclick="startTraining()"
+              {% if not registered %}disabled{% endif %}>
+        <i class="bi bi-play-circle-fill me-2"></i> Start Training
+      </button>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="glass-card mb-4">
+      <h2 class="glass-card-title mb-3"><i class="bi bi-info-circle-fill me-2 text-info"></i>How Training Works</h2>
+      <ul class="step-list">
+        <li class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text">Reads all face images from <code>dataset/</code></div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-text">Detects faces and converts to grayscale</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-text">Trains OpenCV LBPH Face Recognizer</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-text">Saves <code>face_model.yml</code> + <code>labels.txt</code></div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-text">Model is ready for live recognition!</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="glass-card">
+      <h2 class="glass-card-title mb-2"><i class="bi bi-lightbulb-fill me-2 text-warning"></i>When to Retrain</h2>
+      <ul class="tips-list">
+        <li><i class="bi bi-arrow-right text-primary me-2"></i>After registering new students</li>
+        <li><i class="bi bi-arrow-right text-primary me-2"></i>After deleting a student</li>
+        <li><i class="bi bi-arrow-right text-primary me-2"></i>If recognition accuracy drops</li>
+        <li><i class="bi bi-arrow-right text-primary me-2"></i>After adding more face images</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function startTraining() {
+  const btn       = document.getElementById('trainBtn');
+  const logDiv    = document.getElementById('trainLog');
+  const logCont   = document.getElementById('trainLogContent');
+  const progWrap  = document.getElementById('trainProgressWrap');
+  const progBar   = document.getElementById('trainProgressBar');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Training…';
+
+  logDiv.style.display  = 'block';
+  progWrap.style.display = 'block';
+  logCont.innerHTML = '<p class="log-line text-info">⚙ Initialising training pipeline…</p>';
+
+  // Animate progress bar
+  let pct = 0;
+  const ticker = setInterval(() => {
+    if (pct < 85) {
+      pct += Math.random() * 8;
+      progBar.style.width = Math.min(pct, 85) + '%';
+    }
+  }, 400);
+
+  try {
+    const resp = await fetch('/api/train', { method: 'POST' });
+    const data = await resp.json();
+    clearInterval(ticker);
+    progBar.style.width = '100%';
+    progBar.classList.remove('progress-bar-animated');
+
+    if (data.success) {
+      progBar.classList.replace('bg-primary', 'bg-success');
+      logCont.innerHTML += `
+        <p class="log-line text-success">✅ ${data.message}</p>
+        <p class="log-line">📊 Students: <strong>${data.students}</strong> | Images: <strong>${data.images}</strong></p>
+      `;
+      btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>Training Complete!';
+      btn.className = 'btn-ams-success';
+    } else {
+      progBar.classList.replace('bg-primary', 'bg-danger');
+      logCont.innerHTML += `<p class="log-line text-danger">❌ ${data.message}</p>`;
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-play-circle-fill me-2"></i> Retry Training';
+    }
+  } catch(e) {
+    clearInterval(ticker);
+    logCont.innerHTML += `<p class="log-line text-danger">Network error: ${e}</p>`;
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-play-circle-fill me-2"></i> Retry Training';
+  }
+}
+</script>
+{% endblock %}

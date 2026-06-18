@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Capture Faces – {{ student.name }}{% endblock %}
+
+{% block breadcrumb %}
+  <i class="bi bi-camera-fill me-2 text-primary"></i> Capture Faces
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Capture Face Images</h1>
+    <p class="page-sub">{{ student.name }} — {{ student.student_id }}</p>
+  </div>
+</div>
+
+<div class="row g-4 justify-content-center">
+  <div class="col-12 col-lg-6">
+    <div class="glass-card text-center">
+      <div class="student-avatar-lg mb-3">
+        <i class="bi bi-person-circle"></i>
+      </div>
+      <h2 class="text-white mb-1">{{ student.name }}</h2>
+      <div class="d-flex gap-2 justify-content-center mb-4">
+        <span class="badge-dept">{{ student.department }}</span>
+        <span class="badge-dept">{{ student.year }}</span>
+        <span class="badge-dept">ID: {{ student.student_id }}</span>
+      </div>
+
+      <div id="captureStatus" class="capture-status-box mb-4">
+        <i class="bi bi-camera-video-fill text-primary" style="font-size:2.5rem;"></i>
+        <p class="mt-2 mb-0">Click the button below to open the webcam and capture <strong>{{ capture_count }}</strong> face images.</p>
+      </div>
+
+      <div class="progress ams-progress mb-3" id="progressWrap" style="display:none!important;">
+        <div class="progress-bar progress-bar-striped progress-bar-animated"
+             id="captureProgress" style="width:0%"></div>
+      </div>
+      <div class="text-muted small mb-4" id="progressText" style="display:none;"></div>
+
+      <div class="d-flex gap-3 justify-content-center">
+        <button class="btn-ams-primary" id="captureBtn"
+                onclick="startCapture('{{ student.student_id }}', {{ capture_count }})">
+          <i class="bi bi-camera-fill me-2"></i> Start Webcam & Capture
+        </button>
+        <a href="{{ url_for('train_page') }}" class="btn-ams-outline">
+          <i class="bi bi-cpu-fill me-2"></i> Train Model
+        </a>
+      </div>
+
+      <div class="mt-4">
+        <a href="{{ url_for('register') }}" class="text-muted small">
+          <i class="bi bi-arrow-left me-1"></i> Register another student
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function startCapture(studentId, totalCount) {
+  const btn      = document.getElementById('captureBtn');
+  const status   = document.getElementById('captureStatus');
+  const progWrap = document.getElementById('progressWrap');
+  const progBar  = document.getElementById('captureProgress');
+  const progText = document.getElementById('progressText');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Opening camera…';
+  status.innerHTML = `
+    <i class="bi bi-camera-video-fill text-warning" style="font-size:2.5rem;"></i>
+    <p class="mt-2 mb-0 text-warning">Webcam window is opening — please face the camera.<br>
+    <small>Press <kbd>Q</kbd> in the camera window to stop early.</small></p>`;
+
+  progWrap.style.display = 'flex';
+  progText.style.display = 'block';
+  progText.textContent   = 'Capturing… this may take a minute';
+
+  try {
+    const resp = await fetch(`/api/capture/${studentId}`, { method: 'POST' });
+    const data = await resp.json();
+
+    const pct = data.count ? Math.round(data.count / totalCount * 100) : 0;
+    progBar.style.width     = pct + '%';
+    progBar.classList.remove('progress-bar-animated');
+
+    if (data.success) {
+      status.innerHTML = `
+        <i class="bi bi-check-circle-fill text-success" style="font-size:2.5rem;"></i>
+        <p class="mt-2 mb-0 text-success">${data.message}</p>`;
+      progText.textContent = `${data.count} / ${totalCount} images captured`;
+      btn.innerHTML = '<i class="bi bi-check2 me-2"></i>Captured!';
+      btn.className = 'btn-ams-success';
+    } else {
+      status.innerHTML = `
+        <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size:2.5rem;"></i>
+        <p class="mt-2 mb-0 text-danger">${data.message}</p>`;
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-camera-fill me-2"></i> Try Again';
+    }
+  } catch(e) {
+    status.innerHTML = `<p class="text-danger">Network error: ${e}</p>`;
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-camera-fill me-2"></i> Retry';
+  }
+}
+</script>
+{% endblock %}

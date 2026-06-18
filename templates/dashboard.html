@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block breadcrumb %}
+  <i class="bi bi-grid-1x2-fill me-2 text-primary"></i> Dashboard
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">Real-time attendance overview for today</p>
+  </div>
+  <div class="page-header-actions">
+    <span class="badge-live"><i class="bi bi-circle-fill me-1"></i>Live</span>
+    <button class="btn-ams-outline btn-sm" id="refreshBtn" onclick="refreshStats()">
+      <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+    </button>
+  </div>
+</div>
+
+<!-- ── Stats Cards ──────────────────────────────────────────────────────── -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card stat-card-blue" id="card-total">
+      <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-value" id="val-total">{{ stats.total }}</div>
+        <div class="stat-label">Total Students</div>
+      </div>
+      <div class="stat-wave"></div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card stat-card-green" id="card-present">
+      <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-value" id="val-present">{{ stats.present }}</div>
+        <div class="stat-label">Present Today</div>
+      </div>
+      <div class="stat-wave"></div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card stat-card-red" id="card-absent">
+      <div class="stat-icon"><i class="bi bi-x-circle-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-value" id="val-absent">{{ stats.absent }}</div>
+        <div class="stat-label">Absent Today</div>
+      </div>
+      <div class="stat-wave"></div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card stat-card-purple" id="card-pct">
+      <div class="stat-icon"><i class="bi bi-percent"></i></div>
+      <div class="stat-body">
+        <div class="stat-value" id="val-pct">{{ stats.percentage }}%</div>
+        <div class="stat-label">Attendance Rate</div>
+      </div>
+      <div class="stat-wave"></div>
+    </div>
+  </div>
+</div>
+
+{% if not trained %}
+<div class="alert ams-alert alert-warning mb-4">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+  <strong>Model not trained yet.</strong> 
+  <a href="{{ url_for('train_page') }}" class="alert-link">Train the face recognition model →</a>
+</div>
+{% endif %}
+
+<!-- ── Charts Row ─────────────────────────────────────────────────────────── -->
+<div class="row g-4 mb-4">
+  <!-- Weekly Trend -->
+  <div class="col-12 col-lg-8">
+    <div class="glass-card h-100">
+      <div class="glass-card-header">
+        <h2 class="glass-card-title"><i class="bi bi-graph-up me-2 text-primary"></i>Weekly Attendance Trend</h2>
+        <span class="text-muted small">Last 7 days</span>
+      </div>
+      <div class="chart-container" style="height:260px;">
+        <canvas id="weeklyChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today doughnut -->
+  <div class="col-12 col-lg-4">
+    <div class="glass-card h-100">
+      <div class="glass-card-header">
+        <h2 class="glass-card-title"><i class="bi bi-pie-chart-fill me-2 text-success"></i>Today's Split</h2>
+      </div>
+      <div class="chart-container d-flex align-items-center justify-content-center" style="height:260px;">
+        <canvas id="doughnutChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Department Stats + Quick Actions ──────────────────────────────────── -->
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="glass-card">
+      <div class="glass-card-header">
+        <h2 class="glass-card-title"><i class="bi bi-building me-2 text-warning"></i>Department Breakdown</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="ams-table mb-0" id="deptTable">
+          <thead>
+            <tr><th>Department</th><th>Present Today</th><th>Progress</th></tr>
+          </thead>
+          <tbody>
+            {% for d in dept_stats %}
+            <tr>
+              <td><span class="badge-dept">{{ d.department }}</span></td>
+              <td>{{ d.present }}</td>
+              <td>
+                <div class="mini-progress">
+                  <div class="mini-progress-bar"
+                       style="width:{% if stats.present > 0 %}{{ [((d.present / stats.total * 100)|int), 100]|min }}{% else %}0{% endif %}%">
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">No departments yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="glass-card">
+      <div class="glass-card-header">
+        <h2 class="glass-card-title"><i class="bi bi-lightning-fill me-2 text-info"></i>Quick Actions</h2>
+      </div>
+      <div class="quick-actions">
+        <a href="{{ url_for('register') }}" class="quick-action-btn">
+          <i class="bi bi-person-plus-fill"></i>
+          <span>Register Student</span>
+          <i class="bi bi-chevron-right ms-auto"></i>
+        </a>
+        <a href="{{ url_for('train_page') }}" class="quick-action-btn">
+          <i class="bi bi-cpu-fill"></i>
+          <span>Train Model</span>
+          <i class="bi bi-chevron-right ms-auto"></i>
+        </a>
+        <a href="{{ url_for('recognition') }}" class="quick-action-btn">
+          <i class="bi bi-camera-video-fill"></i>
+          <span>Start Recognition</span>
+          <i class="bi bi-chevron-right ms-auto"></i>
+        </a>
+        <a href="{{ url_for('reports') }}" class="quick-action-btn">
+          <i class="bi bi-file-earmark-pdf-fill"></i>
+          <span>Export Report</span>
+          <i class="bi bi-chevron-right ms-auto"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+  // Seed chart data from server
+  const TREND_DATA = {{ trend | tojson }};
+  const STATS_DATA = {{ stats | tojson }};
+  initDashboard(TREND_DATA, STATS_DATA);
+</script>
+{% endblock %}

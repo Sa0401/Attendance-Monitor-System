@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Register Student{% endblock %}
+
+{% block breadcrumb %}
+  <i class="bi bi-person-plus-fill me-2 text-primary"></i> Register Student
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Register New Student</h1>
+    <p class="page-sub">Fill in student details and capture face images</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="glass-card">
+      <div class="glass-card-header">
+        <h2 class="glass-card-title"><i class="bi bi-person-badge-fill me-2 text-primary"></i>Student Information</h2>
+      </div>
+
+      <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="ams-label" for="student_id">Student ID <span class="text-danger">*</span></label>
+            <input type="text" id="student_id" name="student_id" class="ams-input"
+                   placeholder="e.g. STU2024001" required />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="ams-label" for="name">Full Name <span class="text-danger">*</span></label>
+            <input type="text" id="name" name="name" class="ams-input"
+                   placeholder="e.g. John Smith" required />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="ams-label" for="department">Department <span class="text-danger">*</span></label>
+            <select id="department" name="department" class="ams-input ams-select" required>
+              <option value="">Select Department</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Civil">Civil</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Biotechnology">Biotechnology</option>
+              <option value="Chemical">Chemical</option>
+              <option value="MBA">MBA</option>
+              <option value="MCA">MCA</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="ams-label" for="year">Year <span class="text-danger">*</span></label>
+            <select id="year" name="year" class="ams-input ams-select" required>
+              <option value="">Select Year</option>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="ams-label" for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="ams-input"
+                   placeholder="student@university.edu" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="ams-label" for="phone">Mobile Number</label>
+            <input type="tel" id="phone" name="phone" class="ams-input"
+                   placeholder="+91 XXXXX XXXXX" />
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-3">
+          <button type="submit" class="btn-ams-primary" id="registerBtn">
+            <i class="bi bi-person-check-fill me-2"></i> Register & Capture Faces
+          </button>
+          <a href="{{ url_for('students') }}" class="btn-ams-outline">
+            <i class="bi bi-people-fill me-2"></i> View Students
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Info Panel -->
+  <div class="col-12 col-lg-5">
+    <div class="glass-card mb-4">
+      <div class="glass-card-header">
+        <h2 class="glass-card-title"><i class="bi bi-info-circle-fill me-2 text-info"></i>Registration Guide</h2>
+      </div>
+      <ul class="step-list">
+        <li class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text">Fill in the student details above</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-text">Click <strong>Register & Capture Faces</strong></div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-text">A webcam window will open — face the camera</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-text">100 face images will be captured automatically</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-text">After all students are registered, <a href="{{ url_for('train_page') }}">train the model →</a></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="glass-card tips-card">
+      <h3 class="glass-card-title mb-2"><i class="bi bi-lightbulb-fill me-2 text-warning"></i>Tips for best results</h3>
+      <ul class="tips-list">
+        <li><i class="bi bi-check2 text-success me-2"></i>Ensure good, even lighting</li>
+        <li><i class="bi bi-check2 text-success me-2"></i>Face the camera directly</li>
+        <li><i class="bi bi-check2 text-success me-2"></i>Slowly tilt head left/right for variety</li>
+        <li><i class="bi bi-check2 text-success me-2"></i>Avoid glasses glare if possible</li>
+        <li><i class="bi bi-x text-danger me-2"></i>Don't wear a mask or cover your face</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

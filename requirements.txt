@@ -1,0 +1,8 @@
+flask==3.0.3
+opencv-python==4.10.0.84
+numpy==1.26.4
+Pillow==10.4.0
+openpyxl==3.1.5
+reportlab==4.2.2
+pyttsx3==2.90
+Werkzeug==3.0.3

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block breadcrumb %}
+  <i class="bi bi-gear-fill me-2 text-primary"></i> Settings
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">System Settings</h1>
+    <p class="page-sub">Configure recognition, email notifications, and security</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Recognition Settings -->
+  <div class="col-12 col-lg-6">
+    <div class="glass-card">
+      <div class="glass-card-header mb-3">
+        <h2 class="glass-card-title"><i class="bi bi-sliders me-2 text-primary"></i>Recognition Settings</h2>
+      </div>
+      <form method="POST" action="{{ url_for('settings') }}">
+        <input type="hidden" name="action" value="save_settings" />
+
+        <div class="mb-3">
+          <label class="ams-label" for="confidence_threshold">
+            Confidence Threshold: <strong id="confVal">{{ cfg.confidence_threshold }}%</strong>
+          </label>
+          <input type="range" id="confidence_threshold" name="confidence_threshold"
+                 class="ams-range" min="30" max="95" step="1"
+                 value="{{ cfg.confidence_threshold }}"
+                 oninput="document.getElementById('confVal').textContent=this.value+'%'" />
+          <small class="text-muted">Higher = stricter matching (recommended: 50–70%)</small>
+        </div>
+
+        <div class="mb-4">
+          <label class="ams-label" for="capture_count">Face Images per Student</label>
+          <input type="number" id="capture_count" name="capture_count" class="ams-input"
+                 min="30" max="200" value="{{ cfg.capture_count }}" />
+          <small class="text-muted">More images = better accuracy (recommended: 80–100)</small>
+        </div>
+
+        <!-- Email Settings -->
+        <hr class="ams-divider my-3" />
+        <h3 class="glass-card-title mb-3"><i class="bi bi-envelope-fill me-2 text-info"></i>Email Notifications</h3>
+
+        <div class="mb-3 form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="email_notify" name="email_notify"
+                 {% if cfg.email_notify == '1' %}checked{% endif %} />
+          <label class="form-check-label text-white" for="email_notify">
+            Send email when attendance is marked
+          </label>
+        </div>
+
+        <div class="mb-3">
+          <label class="ams-label">SMTP Host</label>
+          <input type="text" name="smtp_host" class="ams-input"
+                 value="{{ cfg.smtp_host }}" placeholder="smtp.gmail.com" />
+        </div>
+        <div class="mb-3">
+          <label class="ams-label">SMTP Port</label>
+          <input type="number" name="smtp_port" class="ams-input"
+                 value="{{ cfg.smtp_port }}" placeholder="587" />
+        </div>
+        <div class="mb-3">
+          <label class="ams-label">Sender Email</label>
+          <input type="email" name="smtp_email" class="ams-input"
+                 value="{{ cfg.smtp_email }}" placeholder="your@gmail.com" />
+        </div>
+        <div class="mb-4">
+          <label class="ams-label">App Password</label>
+          <input type="password" name="smtp_password" class="ams-input"
+                 value="{{ cfg.smtp_password }}" placeholder="Gmail App Password" />
+          <small class="text-muted">
+            Use a <a href="https://myaccount.google.com/apppasswords" target="_blank" class="text-primary">
+            Gmail App Password</a>, not your main password
+          </small>
+        </div>
+
+        <button type="submit" class="btn-ams-primary">
+          <i class="bi bi-floppy-fill me-2"></i> Save Settings
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Security -->
+  <div class="col-12 col-lg-6">
+    <div class="glass-card mb-4">
+      <div class="glass-card-header mb-3">
+        <h2 class="glass-card-title"><i class="bi bi-shield-lock-fill me-2 text-warning"></i>Change Password</h2>
+      </div>
+      <form method="POST" action="{{ url_for('settings') }}" id="pwForm">
+        <input type="hidden" name="action" value="change_password" />
+        <div class="mb-3">
+          <label class="ams-label">Current Password</label>
+          <input type="password" name="current_password" class="ams-input"
+                 placeholder="Enter current password" required />
+        </div>
+        <div class="mb-3">
+          <label class="ams-label">New Password</label>
+          <input type="password" name="new_password" class="ams-input"
+                 placeholder="Min 6 characters" required minlength="6" />
+        </div>
+        <div class="mb-4">
+          <label class="ams-label">Confirm New Password</label>
+          <input type="password" name="confirm_password" class="ams-input"
+                 placeholder="Repeat new password" required />
+        </div>
+        <button type="submit" class="btn-ams-warning">
+          <i class="bi bi-key-fill me-2"></i> Change Password
+        </button>
+      </form>
+    </div>
+
+    <!-- System Info -->
+    <div class="glass-card">
+      <h2 class="glass-card-title mb-3"><i class="bi bi-info-circle-fill me-2 text-info"></i>System Info</h2>
+      <div class="info-row"><span class="info-row-label">Version</span><span class="info-row-val">AMS v1.0.0</span></div>
+      <div class="info-row"><span class="info-row-label">Engine</span><span class="info-row-val">Flask + OpenCV LBPH</span></div>
+      <div class="info-row"><span class="info-row-label">Database</span><span class="info-row-val">SQLite</span></div>
+      <div class="info-row"><span class="info-row-label">Admin</span><span class="info-row-val">{{ session.get('admin') }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

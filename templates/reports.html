@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block breadcrumb %}
+  <i class="bi bi-file-earmark-bar-graph-fill me-2 text-primary"></i> Reports
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Attendance Reports</h1>
+    <p class="page-sub">Export daily, weekly, or monthly attendance data</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Quick Export Cards -->
+  <div class="col-12 col-md-4">
+    <div class="export-card export-card-daily">
+      <div class="export-card-icon"><i class="bi bi-calendar-day-fill"></i></div>
+      <h3>Daily Report</h3>
+      <p>Today's attendance records</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="/reports/export/csv?period=daily&date_from={{ today }}&date_to={{ today }}"
+           class="export-btn export-btn-csv"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+        <a href="/reports/export/excel?period=daily&date_from={{ today }}&date_to={{ today }}"
+           class="export-btn export-btn-xls"><i class="bi bi-file-earmark-excel-fill me-1"></i>Excel</a>
+        <a href="/reports/export/pdf?period=daily&date_from={{ today }}&date_to={{ today }}"
+           class="export-btn export-btn-pdf"><i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="export-card export-card-weekly">
+      <div class="export-card-icon"><i class="bi bi-calendar-week-fill"></i></div>
+      <h3>Weekly Report</h3>
+      <p>Last 7 days attendance</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="/reports/export/csv?period=weekly&date_from={{ week_from }}&date_to={{ today }}"
+           class="export-btn export-btn-csv"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+        <a href="/reports/export/excel?period=weekly&date_from={{ week_from }}&date_to={{ today }}"
+           class="export-btn export-btn-xls"><i class="bi bi-file-earmark-excel-fill me-1"></i>Excel</a>
+        <a href="/reports/export/pdf?period=weekly&date_from={{ week_from }}&date_to={{ today }}"
+           class="export-btn export-btn-pdf"><i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="export-card export-card-monthly">
+      <div class="export-card-icon"><i class="bi bi-calendar-month-fill"></i></div>
+      <h3>Monthly Report</h3>
+      <p>Current month attendance</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="/reports/export/csv?period=monthly"
+           class="export-btn export-btn-csv"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+        <a href="/reports/export/excel?period=monthly"
+           class="export-btn export-btn-xls"><i class="bi bi-file-earmark-excel-fill me-1"></i>Excel</a>
+        <a href="/reports/export/pdf?period=monthly"
+           class="export-btn export-btn-pdf"><i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Date Range -->
+<div class="glass-card mt-4">
+  <div class="glass-card-header mb-3">
+    <h2 class="glass-card-title"><i class="bi bi-calendar-range-fill me-2 text-info"></i>Custom Date Range Export</h2>
+  </div>
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="ams-label">From Date</label>
+      <input type="date" id="customFrom" class="ams-input" value="{{ today }}" />
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="ams-label">To Date</label>
+      <input type="date" id="customTo" class="ams-input" value="{{ today }}" />
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="export-btn export-btn-csv" onclick="customExport('csv')">
+          <i class="bi bi-filetype-csv me-1"></i>CSV
+        </button>
+        <button class="export-btn export-btn-xls" onclick="customExport('excel')">
+          <i class="bi bi-file-earmark-excel-fill me-1"></i>Excel
+        </button>
+        <button class="export-btn export-btn-pdf" onclick="customExport('pdf')">
+          <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function customExport(fmt) {
+  const from = document.getElementById('customFrom').value;
+  const to   = document.getElementById('customTo').value;
+  if (!from || !to) { alert('Please select both dates.'); return; }
+  window.location.href = `/reports/export/${fmt}?date_from=${from}&date_to=${to}&period=custom`;
+}
+</script>
+{% endblock %}
